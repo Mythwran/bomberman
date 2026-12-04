@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOMBERMAN // Arcade Edition</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <header class="hud">
+      <div class="brand">
+        <span class="brand-icon">💣</span>
+        <span class="brand-title">BOMBER<span>MAN</span></span>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-box" title="Bölüm">
+          <span class="stat-label">BÖLÜM</span>
+          <span class="stat-value" id="hud-level">1</span>
+        </div>
+        <div class="stat-box" title="Skor">
+          <span class="stat-label">SKOR</span>
+          <span class="stat-value" id="hud-score">00000</span>
+        </div>
+        <div class="stat-box" title="Kalan Süre">
+          <span class="stat-label">SÜRE</span>
+          <span class="stat-value" id="hud-timer">180</span>
+        </div>
+        <div class="stat-box" title="Can">
+          <span class="stat-label">CAN</span>
+          <span class="stat-value" id="hud-lives">❤️❤️❤️</span>
+        </div>
+      </div>
+
+      <div class="hud-powers">
+        <div class="power-pill" title="Maksimum Bomba">
+          <span>💣</span> <strong id="pwr-bombs">1</strong>
+        </div>
+        <div class="power-pill" title="Patlama Menzili">
+          <span>🔥</span> <strong id="pwr-range">2</strong>
+        </div>
+        <div class="power-pill" title="Hareket Hızı">
+          <span>⚡</span> <strong id="pwr-speed">1</strong>
+        </div>
+        <div class="power-pill inactive" id="pill-kick" title="Bomba Tekmeleme">
+          <span>👟</span> <strong>KICK</strong>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-mute" class="icon-btn" title="Sesi Aç/Kapat (M)">🔊</button>
+        <button id="btn-pause" class="icon-btn" title="Duraklat (P)">⏸️</button>
+        <button id="btn-restart" class="icon-btn" title="Yeniden Başlat (R)">🔄</button>
+      </div>
+    </header>
+
+    <main class="stage-wrapper">
+      <div class="canvas-frame">
+        <canvas id="gameCanvas" width="832" height="704"></canvas>
+
+        <!-- Başlangıç / Durum Katmanı -->
+        <div id="overlay" class="overlay visible">
+          <div class="overlay-card">
+            <div class="badge" id="overlay-badge">ARCADE EDITION</div>
+            <h1 id="overlay-title">BOMBERMAN</h1>
+            <p id="overlay-desc">
+              Tuğlaları patlat, güçlendirmeleri topla, düşmanları yok et ve açılan çıkış kapısına ulaş!
+            </p>
+
+            <div class="mode-selector" id="mode-selector">
+              <button class="mode-btn active" data-mode="1p">
+                <strong>1 OYUNCU (KAMPANYA)</strong>
+                <span>Yapay zekaya karşı bölümleri geç</span>
+              </button>
+              <button class="mode-btn" data-mode="2p">
+                <strong>2 OYUNCU (VS ARENA)</strong>
+                <span>Aynı klavyede düello + botlar</span>
+              </button>
+            </div>
+
+            <div class="controls-grid">
+              <div class="ctrl-card">
+                <h3>1. OYUNCU (BEYAZ)</h3>
+                <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> veya <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> Hareket</p>
+                <p><kbd>SPACE</kbd> Bomba Bırak</p>
+              </div>
+              <div class="ctrl-card" id="p2-ctrl-card">
+                <h3>2. OYUNCU (MAVİ - VS MODU)</h3>
+                <p><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> Hareket (1P: <kbd>WASD</kbd>)</p>
+                <p><kbd>ENTER</kbd> veya <kbd>SHIFT</kbd> Bomba Bırak</p>
+              </div>
+            </div>
+
+            <div class="powerup-legend">
+              <span><b>💣 +Bomba:</b> Fazla bomba</span>
+              <span><b>🔥 +Ateş:</b> Uzun menzil</span>
+              <span><b>⚡ +Hız:</b> Hızlı koşu</span>
+              <span><b>👟 Tekme:</b> Bombayı ittir</span>
+              <span><b>🚪 Kapı:</b> Düşmanlar bitince açılır</span>
+            </div>
+
+            <button id="btn-start" class="primary-btn">OYUNU BAŞLAT (ENTER / SPACE)</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Mobil / Dokunmatik Kontroller -->
+    <footer class="touch-controls" id="touch-controls">
+      <div class="dpad">
+        <button class="t-btn up" data-dir="up">▲</button>
+        <button class="t-btn left" data-dir="left">◀</button>
+        <button class="t-btn right" data-dir="right">▶</button>
+        <button class="t-btn down" data-dir="down">▼</button>
+      </div>
+      <button class="t-btn bomb-btn" id="touch-bomb">💣 BOMBA</button>
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
