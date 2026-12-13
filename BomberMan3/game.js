@@ -1635,28 +1635,33 @@
     btnMute.textContent = muted ? '🔇' : '🔊';
   });
 
-  // Mobil / Dokunmatik tuş bağlantıları
-  document.querySelectorAll('.dpad .t-btn').forEach(btn => {
-    const dir = btn.dataset.dir;
-    const setDir = val => {
-      touchDirs[dir] = val;
-    };
-    btn.addEventListener('pointerdown', e => { e.preventDefault(); sfx.init(); setDir(true); });
-    btn.addEventListener('pointerup', () => setDir(false));
-    btn.addEventListener('pointerleave', () => setDir(false));
-    btn.addEventListener('pointercancel', () => setDir(false));
+  window.addEventListener('blur', () => {
+    Object.keys(keys).forEach(k => { keys[k] = false; });
+    touchDirs.up = false;
+    touchDirs.down = false;
+    touchDirs.left = false;
+    touchDirs.right = false;
   });
 
-  const touchBomb = document.getElementById('touch-bomb');
-  if (touchBomb) {
-    touchBomb.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      sfx.init();
-      if (state === 'playing' && players[0]) {
-        placeBomb(players[0]);
-      } else {
-        handlePrimaryAction();
-      }
+  // Mobil / Dokunmatik tuş bağlantıları (sürüklemeli multi-touch D-Pad + Bomba)
+  if (typeof window.initMobileControls === 'function') {
+    window.initMobileControls({
+      dpadEl: document.getElementById('touch-dpad'),
+      bombEl: document.getElementById('touch-bomb'),
+      onDirChange: dir => {
+        touchDirs.up = dir === 'up';
+        touchDirs.down = dir === 'down';
+        touchDirs.left = dir === 'left';
+        touchDirs.right = dir === 'right';
+      },
+      onBomb: () => {
+        if (state === 'playing' && players[0]) {
+          placeBomb(players[0]);
+        } else {
+          handlePrimaryAction();
+        }
+      },
+      onAudioUnlock: () => sfx.init(),
     });
   }
 

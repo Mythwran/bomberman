@@ -2,8 +2,11 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bomberman Arcade</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0e111a" />
+  <title>Bomberman Arcade — v1 Hydrogen</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -37,31 +40,57 @@
           <span class="label">HIZ</span>
           <span id="hud-speed" class="value">1</span>
         </div>
-        <button id="btn-mute" class="icon-btn" title="Sesi Aç/Kapat">🔊</button>
-        <button id="btn-restart" class="icon-btn" title="Yeniden Başlat">↻</button>
+        <a href="../" class="icon-btn home-btn" title="Sürüm Seçici" aria-label="Sürüm Seçici">🏠</a>
+        <button id="btn-mute" class="icon-btn" title="Sesi Aç/Kapat" aria-label="Sesi Aç/Kapat">🔊</button>
+        <button id="btn-pause" class="icon-btn" title="Duraklat (P)" aria-label="Duraklat">⏸️</button>
+        <button id="btn-restart" class="icon-btn" title="Yeniden Başlat" aria-label="Yeniden Başlat">↻</button>
       </div>
     </header>
 
-    <main class="stage-wrap">
-      <canvas id="game" width="720" height="624"></canvas>
-
-      <div id="overlay" class="overlay">
-        <div class="panel">
-          <h1 id="overlay-title">BOMBERMAN</h1>
-          <p id="overlay-desc">
-            Tuğlaları patlat, güçlendirmeleri topla, tüm düşmanları temizle ve gizli çıkış kapısına ulaş.
-          </p>
-          <div class="controls-hint">
-            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> veya <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> Hareket</span>
-            <span><kbd>Space</kbd> Bomba Bırak</span>
-            <span><kbd>P</kbd> Duraklat</span>
-          </div>
-          <button id="btn-start" class="primary-btn">OYUNA BAŞLA</button>
+    <div class="play-area">
+      <div class="touch-left">
+        <div class="dpad" id="touch-dpad" aria-label="Yön Tuşları">
+          <button type="button" class="t-btn up" data-dir="up" aria-label="Yukarı">▲</button>
+          <button type="button" class="t-btn left" data-dir="left" aria-label="Sol">◀</button>
+          <div class="dpad-center" aria-hidden="true"></div>
+          <button type="button" class="t-btn right" data-dir="right" aria-label="Sağ">▶</button>
+          <button type="button" class="t-btn down" data-dir="down" aria-label="Aşağı">▼</button>
         </div>
       </div>
-    </main>
+
+      <main class="stage-wrap">
+        <canvas id="game" width="720" height="624"></canvas>
+
+        <div id="overlay" class="overlay">
+          <div class="panel">
+            <h1 id="overlay-title">BOMBERMAN</h1>
+            <p id="overlay-desc">
+              Tuğlaları patlat, güçlendirmeleri topla, tüm düşmanları temizle ve gizli çıkış kapısına ulaş.
+            </p>
+            <div class="controls-hint desktop-hint">
+              <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> veya <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> Hareket</span>
+              <span><kbd>Space</kbd> Bomba Bırak</span>
+              <span><kbd>P</kbd> Duraklat</span>
+            </div>
+            <div class="controls-hint mobile-hint">
+              <span>🕹️ Sol D-Pad üzerinde parmağını kaydırarak hareket et</span>
+              <span>💣 Sağ butonla bomba bırak</span>
+            </div>
+            <button id="btn-start" class="primary-btn">OYUNA BAŞLA</button>
+          </div>
+        </div>
+      </main>
+
+      <div class="touch-right">
+        <button type="button" class="t-btn bomb-btn" id="touch-bomb" aria-label="Bomba Bırak">
+          <span class="bomb-icon">💣</span>
+          <span class="bomb-label">BOMBA</span>
+        </button>
+      </div>
+    </div>
   </div>
 
+  <script src="../shared/touch-pad.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

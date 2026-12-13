@@ -13,6 +13,7 @@
   const overlayTitle = document.getElementById("overlay-title");
   const overlayDesc = document.getElementById("overlay-desc");
   const btnStart = document.getElementById("btn-start");
+  const btnPause = document.getElementById("btn-pause");
   const btnRestart = document.getElementById("btn-restart");
   const btnMute = document.getElementById("btn-mute");
 
@@ -101,6 +102,7 @@
   };
 
   const keys = new Set();
+  let touchDir = null;
 
   function updateHud() {
     hudLevel.textContent = level;
@@ -248,10 +250,10 @@
   function movePlayer(dt) {
     let dx = 0;
     let dy = 0;
-    if (keys.has("ArrowUp") || keys.has("KeyW")) dy -= 1;
-    if (keys.has("ArrowDown") || keys.has("KeyS")) dy += 1;
-    if (keys.has("ArrowLeft") || keys.has("KeyA")) dx -= 1;
-    if (keys.has("ArrowRight") || keys.has("KeyD")) dx += 1;
+    if (keys.has("ArrowUp") || keys.has("KeyW") || touchDir === "up") dy -= 1;
+    if (keys.has("ArrowDown") || keys.has("KeyS") || touchDir === "down") dy += 1;
+    if (keys.has("ArrowLeft") || keys.has("KeyA") || touchDir === "left") dx -= 1;
+    if (keys.has("ArrowRight") || keys.has("KeyD") || touchDir === "right") dx += 1;
 
     if (dx !== 0 && dy !== 0) {
       const inv = 1 / Math.SQRT2;
@@ -662,6 +664,18 @@
     requestAnimationFrame(loop);
   }
 
+  function togglePause() {
+    if (state === "playing") {
+      state = "paused";
+      if (btnPause) btnPause.textContent = "▶️";
+      showOverlay("DURAKLATILDI", "Oyuna devam etmek için P tuşuna bas veya butona dokun.", "DEVAM ET");
+    } else if (state === "paused") {
+      state = "playing";
+      if (btnPause) btnPause.textContent = "⏸️";
+      hideOverlay();
+    }
+  }
+
   // Olay dinleyicileri
   window.addEventListener("keydown", (e) => {
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
@@ -672,13 +686,7 @@
     if (e.code === "Space") {
       placeBomb();
     } else if (e.code === "KeyP") {
-      if (state === "playing") {
-        state = "paused";
-        showOverlay("DURAKLATILDI", "Oyuna devam etmek için P tuşuna bas veya butona tıkla.", "DEVAM ET");
-      } else if (state === "paused") {
-        state = "playing";
-        hideOverlay();
-      }
+      togglePause();
     }
   });
 
@@ -686,21 +694,58 @@
     keys.delete(e.code);
   });
 
+  window.addEventListener("blur", () => {
+    keys.clear();
+    touchDir = null;
+  });
+
   btnStart.addEventListener("click", () => {
     if (state === "paused") {
-      state = "playing";
-      hideOverlay();
+      togglePause();
     } else {
+      if (btnPause) btnPause.textContent = "⏸️";
       startNewGame();
     }
   });
 
-  btnRestart.addEventListener("click", startNewGame);
+  if (btnPause) {
+    btnPause.addEventListener("click", () => {
+      ensureAudio();
+      togglePause();
+    });
+  }
+
+  btnRestart.addEventListener("click", () => {
+    if (btnPause) btnPause.textContent = "⏸️";
+    startNewGame();
+  });
 
   btnMute.addEventListener("click", () => {
+    ensureAudio();
     muted = !muted;
     btnMute.textContent = muted ? "🔇" : "🔊";
   });
+
+  if (typeof window.initMobileControls === "function") {
+    window.initMobileControls({
+      dpadEl: document.getElementById("touch-dpad"),
+      bombEl: document.getElementById("touch-bomb"),
+      onDirChange: (dir) => {
+        touchDir = dir;
+      },
+      onBomb: () => {
+        if (state === "playing") {
+          placeBomb();
+        } else if (state === "paused") {
+          togglePause();
+        } else {
+          if (btnPause) btnPause.textContent = "⏸️";
+          startNewGame();
+        }
+      },
+      onAudioUnlock: ensureAudio,
+    });
+  }
 
   buildLevel(1);
   requestAnimationFrame(loop);

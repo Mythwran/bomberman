@@ -15,7 +15,16 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  -webkit-user-select: none;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
 }
 
 body {
@@ -23,6 +32,7 @@ body {
   color: var(--text-main);
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -154,6 +164,7 @@ body {
   font-size: 1rem;
   display: grid;
   place-items: center;
+  text-decoration: none;
   transition: background 0.15s, transform 0.1s;
 }
 
@@ -385,59 +396,388 @@ kbd {
   transform: scale(0.98);
 }
 
-/* TOUCH CONTROLS (Only on touch/small screens) */
-.touch-controls {
+/* TOUCH CONTROLS (Mobile / Touch / Small screens) */
+.mobile-controls-hint {
   display: none;
+  flex-direction: column;
+  gap: 6px;
+  background: rgba(13, 17, 23, 0.75);
+  border: 1px solid #263040;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+}
+
+.play-area {
   width: 100%;
-  max-width: 500px;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.touch-left,
+.touch-right {
+  display: none;
 }
 
 .dpad {
   display: grid;
-  grid-template-columns: repeat(3, 52px);
-  grid-template-rows: repeat(2, 52px);
-  gap: 6px;
+  grid-template-columns: repeat(3, 54px);
+  grid-template-rows: repeat(3, 54px);
+  gap: 5px;
+  touch-action: none;
+  padding: 6px;
+  border-radius: 22px;
+  background: rgba(22, 27, 34, 0.78);
+  border: 1px solid var(--border-subtle);
+}
+
+.dpad-center {
+  grid-column: 2;
+  grid-row: 2;
+  border-radius: 50%;
+  background: rgba(139, 148, 158, 0.14);
+  margin: 12px;
+  pointer-events: none;
 }
 
 .t-btn {
   background: #1f2937;
-  border: 1px solid #374151;
+  border: 1.5px solid #374151;
   color: #fff;
-  border-radius: 10px;
-  font-size: 1.2rem;
-  font-weight: bold;
-  touch-action: manipulation;
+  border-radius: 14px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  cursor: pointer;
+  transition: transform 0.06s ease, background 0.08s ease, border-color 0.08s ease;
 }
 
+.t-btn.pressed,
 .t-btn:active {
   background: var(--accent);
+  border-color: #fde68a;
+  transform: scale(0.94);
 }
 
 .t-btn.up { grid-column: 2; grid-row: 1; }
 .t-btn.left { grid-column: 1; grid-row: 2; }
-.t-btn.down { grid-column: 2; grid-row: 2; }
 .t-btn.right { grid-column: 3; grid-row: 2; }
+.t-btn.down { grid-column: 2; grid-row: 3; }
 
 .bomb-btn {
-  height: 76px;
-  padding: 0 24px;
-  background: linear-gradient(135deg, #ff6b35, #dc2626);
-  border: none;
-  font-size: 1rem;
-  box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  flex-direction: column;
+  gap: 2px;
+  background: linear-gradient(145deg, #ff6b35, #dc2626);
+  border: 2px solid rgba(254, 215, 170, 0.55);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(239, 68, 68, 0.42);
 }
 
-@media (pointer: coarse), (max-width: 720px) {
-  .touch-controls {
+.bomb-btn .bomb-icon {
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.bomb-btn .bomb-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  font-weight: 900;
+}
+
+.bomb-btn.pressed,
+.bomb-btn:active {
+  transform: scale(0.92);
+  filter: brightness(1.12);
+}
+
+@media (pointer: coarse), (hover: none), (max-width: 820px) {
+  body {
+    height: 100dvh;
+    overflow: hidden;
+    align-items: stretch;
+  }
+
+  .app-container {
+    height: 100%;
+    padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    gap: 6px;
+  }
+
+  .hud {
+    padding: 6px 10px;
+    gap: 6px 8px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: none;
+  }
+
+  .hud-stats {
+    gap: 5px;
+  }
+
+  .stat-box {
+    min-width: 48px;
+    padding: 3px 6px;
+  }
+
+  .stat-label {
+    font-size: 0.56rem;
+  }
+
+  .stat-value {
+    font-size: 0.82rem;
+  }
+
+  .hud-powers {
+    gap: 4px;
+  }
+
+  .power-pill {
+    padding: 3px 7px;
+    font-size: 0.72rem;
+  }
+
+  .icon-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 0.85rem;
+  }
+
+  .play-area {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .stage-wrapper {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
     display: flex;
+    align-items: center;
+    justify-content: center;
   }
-  .controls-grid {
-    grid-template-columns: 1fr;
+
+  .canvas-frame {
+    padding: 4px;
+    max-width: 100%;
+    max-height: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    box-shadow: none;
   }
+
+  #gameCanvas {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    border: 2px solid var(--border-subtle);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  }
+
+  .touch-left {
+    display: flex;
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    padding-left: 4px;
+  }
+
+  .touch-right {
+    display: flex;
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    padding-right: 8px;
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    overflow-y: auto;
+    align-items: flex-start;
+    padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+    border-radius: 0;
+  }
+
+  .overlay-card {
+    margin: auto;
+    padding: 18px 16px;
+    max-width: 420px;
+  }
+
+  .overlay-card h1 {
+    font-size: 1.65rem;
+  }
+
+  .overlay-card > p {
+    font-size: 0.84rem;
+    margin-bottom: 12px;
+  }
+
   .mode-selector {
     grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .desktop-only {
+    display: none;
+  }
+
+  .mobile-controls-hint {
+    display: flex;
+  }
+
+  .powerup-legend {
+    font-size: 0.7rem;
+    gap: 6px 10px;
+    margin-bottom: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  .dpad {
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(3, 46px);
+    gap: 4px;
+  }
+
+  .bomb-btn {
+    width: 84px;
+    height: 84px;
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  body {
+    height: 100dvh;
+    overflow: hidden;
+    align-items: stretch;
+  }
+
+  .app-container {
+    height: 100%;
+    max-width: none;
+    padding: max(4px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+      max(4px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    gap: 5px;
+  }
+
+  .hud {
+    padding: 4px 10px;
+    gap: 6px;
+    border-radius: 8px;
+    flex-shrink: 0;
+    max-width: none;
+  }
+
+  .brand {
+    display: none;
+  }
+
+  .play-area {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+  }
+
+  .touch-left {
+    display: flex;
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+    padding: 0;
+  }
+
+  .stage-wrapper {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .canvas-frame {
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  #gameCanvas {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    border: 2px solid var(--border-subtle);
+  }
+
+  .touch-right {
+    display: flex;
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: center;
+    padding: 0 6px;
+  }
+
+  .dpad {
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(3, 46px);
+    gap: 4px;
+  }
+
+  .bomb-btn {
+    width: 84px;
+    height: 84px;
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    overflow-y: auto;
+    align-items: flex-start;
+    padding: 12px;
+    border-radius: 0;
+  }
+
+  .overlay-card {
+    margin: auto;
+    padding: 16px 18px;
   }
 }
