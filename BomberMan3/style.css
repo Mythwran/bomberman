@@ -541,187 +541,86 @@ kbd {
   filter: brightness(1.12);
 }
 
-@media (pointer: coarse), (hover: none), (max-width: 820px) {
+/* Portrait Rotate Lock Overlay (mobile only) */
+.rotate-lock-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: radial-gradient(circle at top, #1b2540 0%, #090c10 75%);
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.rotate-card {
+  background: rgba(22, 27, 34, 0.94);
+  border: 1.5px solid rgba(255, 107, 53, 0.5);
+  border-radius: 20px;
+  padding: 28px 24px;
+  max-width: 340px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+.rotate-icon {
+  font-size: 3rem;
+  animation: rotatePhone 2s ease-in-out infinite;
+}
+
+@keyframes rotatePhone {
+  0%, 20% { transform: rotate(0deg); }
+  55%, 80% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.rotate-card h2 {
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #fff;
+}
+
+.rotate-card p {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.rotate-home-link {
+  margin-top: 6px;
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: #21262d;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+/* Mobile Portrait: require landscape orientation */
+@media (pointer: coarse) and (orientation: portrait), (max-width: 760px) and (orientation: portrait) {
   body {
     height: 100dvh;
     overflow: hidden;
-    align-items: stretch;
   }
 
-  .app-container {
-    height: 100%;
-    padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
-      max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-    gap: 6px;
-  }
-
-  .hud {
-    padding: 5px 8px;
-    gap: 5px 6px;
-    border-radius: 10px;
-    flex-shrink: 0;
-    flex-wrap: wrap;
-    justify-content: space-between;
-  }
-
-  .brand {
-    display: none;
-  }
-
-  .hud-stats {
-    gap: 5px;
-  }
-
-  .stat-box {
-    min-width: 48px;
-    padding: 3px 6px;
-  }
-
-  .stat-label {
-    font-size: 0.56rem;
-  }
-
-  .stat-value {
-    font-size: 0.82rem;
-  }
-
-  .hud-powers {
-    gap: 4px;
-  }
-
-  .power-pill {
-    padding: 3px 7px;
-    font-size: 0.72rem;
-  }
-
-  .icon-btn {
-    width: 30px;
-    height: 30px;
-    font-size: 0.85rem;
-  }
-
-  .play-area {
-    flex: 1;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .stage-wrapper {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
+  .rotate-lock-overlay {
     display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .canvas-frame {
-    padding: 4px;
-    max-width: 100%;
-    max-height: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    box-shadow: none;
-  }
-
-  #gameCanvas {
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
-    border: 2px solid var(--border-subtle);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-  }
-
-  .touch-left {
-    display: flex;
-    grid-column: 1;
-    grid-row: 2;
-    justify-self: start;
-    padding-left: 10px;
-  }
-
-  .touch-right {
-    display: flex;
-    grid-column: 2;
-    grid-row: 2;
-    justify-self: end;
-    padding-right: 12px;
-  }
-
-  .overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    overflow-y: auto;
-    align-items: flex-start;
-    padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
-    border-radius: 0;
-  }
-
-  .overlay-card {
-    margin: auto;
-    padding: 18px 16px;
-    max-width: 420px;
-  }
-
-  .overlay-card h1 {
-    font-size: 1.65rem;
-  }
-
-  .overlay-card > p {
-    font-size: 0.84rem;
-    margin-bottom: 12px;
-  }
-
-  .mode-selector {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-
-  .desktop-only {
-    display: none;
-  }
-
-  .mobile-controls-hint {
-    display: flex;
-  }
-
-  .powerup-legend {
-    font-size: 0.7rem;
-    gap: 6px 10px;
-    margin-bottom: 14px;
   }
 }
 
-@media (max-width: 380px) {
-  .joystick {
-    width: 130px;
-    height: 130px;
-  }
-
-  .joystick-knob {
-    width: 54px;
-    height: 54px;
-  }
-
-  .bomb-btn {
-    width: 84px;
-    height: 84px;
-  }
-}
-
-@media (max-height: 560px) and (orientation: landscape) {
+/* Mobile Landscape-Only Gameplay */
+@media (pointer: coarse) and (orientation: landscape),
+  (hover: none) and (orientation: landscape),
+  (max-height: 600px) and (orientation: landscape) {
   body {
     height: 100dvh;
     overflow: hidden;
@@ -764,7 +663,7 @@ kbd {
     grid-column: 1;
     grid-row: 1;
     justify-self: center;
-    padding: 0;
+    padding: 0 4px;
   }
 
   .stage-wrapper {
@@ -795,6 +694,7 @@ kbd {
     width: auto;
     height: auto;
     border: 2px solid var(--border-subtle);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
   }
 
   .touch-right {
@@ -833,5 +733,23 @@ kbd {
   .overlay-card {
     margin: auto;
     padding: 16px 18px;
+    max-width: 500px;
+  }
+
+  .overlay-card h1 {
+    font-size: 1.6rem;
+  }
+
+  .overlay-card > p {
+    font-size: 0.82rem;
+    margin-bottom: 10px;
+  }
+
+  .desktop-only {
+    display: none;
+  }
+
+  .mobile-controls-hint {
+    display: flex;
   }
 }

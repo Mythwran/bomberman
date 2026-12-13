@@ -1051,6 +1051,9 @@
         }
       },
       onAudioUnlock: () => sfx.ensureCtx(),
+      onPortraitLock: () => {
+        if (state.mode === 'playing') setMode('paused');
+      },
     });
   }
 

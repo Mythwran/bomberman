@@ -748,6 +748,9 @@
         }
       },
       onAudioUnlock: ensureAudio,
+      onPortraitLock: () => {
+        if (state === "playing") togglePause();
+      },
     });
   }
 

@@ -1666,6 +1666,9 @@
         }
       },
       onAudioUnlock: () => sfx.init(),
+      onPortraitLock: () => {
+        if (state === 'playing') togglePause();
+      },
     });
   }
 

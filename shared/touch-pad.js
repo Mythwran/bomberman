@@ -68,16 +68,36 @@
     );
   }
 
+  function lockLandscape() {
+    if (screen && screen.orientation && typeof screen.orientation.lock === 'function') {
+      try {
+        const p = screen.orientation.lock('landscape');
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (_) {
+        // Ignore unsupported orientation lock
+      }
+    }
+  }
+
   function enterFullscreen() {
-    if (getFullscreenElement()) return Promise.resolve(true);
+    if (getFullscreenElement()) {
+      lockLandscape();
+      return Promise.resolve(true);
+    }
     const el = document.documentElement;
     const req = el.requestFullscreen || el.webkitRequestFullscreen;
     if (!req) return Promise.resolve(false);
     try {
       const result = req.call(el, { navigationUI: 'hide' });
       if (result && typeof result.then === 'function') {
-        return result.then(() => true).catch(() => false);
+        return result
+          .then(() => {
+            lockLandscape();
+            return true;
+          })
+          .catch(() => false);
       }
+      lockLandscape();
       return Promise.resolve(true);
     } catch (_) {
       return Promise.resolve(false);
@@ -110,6 +130,7 @@
     onDirChange,
     onBomb,
     onAudioUnlock,
+    onPortraitLock,
   }) {
     const padEl = joystickEl || dpadEl;
     const knobEl = padEl ? padEl.querySelector('.joystick-knob') : null;
@@ -326,7 +347,7 @@
     window.addEventListener('touchstart', firstUnlock, { passive: true });
     window.addEventListener('pointerdown', firstUnlock, { passive: true });
 
-    // Prevent stuck directions when switching tabs / locking phone
+    // Prevent stuck directions when switching tabs / locking phone / rotating to portrait
     const clearAll = () => {
       activePointerId = null;
       if (padEl) padEl.classList.remove('active');
@@ -338,6 +359,23 @@
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) clearAll();
     });
+
+    const portraitMq = window.matchMedia(
+      '(pointer: coarse) and (orientation: portrait), (max-width: 760px) and (orientation: portrait)'
+    );
+    const handleOrientationChange = () => {
+      if (portraitMq.matches) {
+        clearAll();
+        if (typeof onPortraitLock === 'function') {
+          onPortraitLock();
+        }
+      }
+    };
+    if (typeof portraitMq.addEventListener === 'function') {
+      portraitMq.addEventListener('change', handleOrientationChange);
+    } else if (typeof portraitMq.addListener === 'function') {
+      portraitMq.addListener(handleOrientationChange);
+    }
 
     return {
       clear: clearAll,

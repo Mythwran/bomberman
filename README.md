@@ -16,7 +16,7 @@
 | **🟣 v2 — Neon** | Gemini 4 Neon (Low) | 180 sn geri sayım, ekstra can, 3 düşman tipi | **[Oyna →](https://mythwran.github.io/bomberman/BomberMan2/)** |
 | **🟠 v1 — Hydrogen** | Gemini 4 Hydrogen (Low) | Klasik sade arcade deneyimi | **[Oyna →](https://mythwran.github.io/bomberman/BomberMan/)** |
 
-> 📱 **Mobil Uyumluluk (`gh-pages` branch):** Her üç sürümde de Android ve iOS tarayıcıları için sanal analog joystick, multi-touch Bomba butonu, tek dokunuşla tam ekran modu (iOS'ta *Ana Ekrana Ekle* PWA desteği) ve dikey/yatay tam ekran desteği aktiftir. Orijinal değişiklik yapılmamış kodlar `main` branch'inde korunmaktadır.
+> 📱 **Mobil Uyumluluk (`gh-pages` branch):** Her üç sürümde de Android ve iOS tarayıcıları için **yatay (landscape)** modda çalışan sanal analog joystick, multi-touch Bomba butonu ve tek dokunuşla tam ekran modu (iOS'ta *Ana Ekrana Ekle* PWA desteği) aktiftir. Orijinal değişiklik yapılmamış kodlar `main` branch'inde korunmaktadır.
 
 ---
 
