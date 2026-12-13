@@ -2,6 +2,20 @@
 
 > Tarayıcıda sıfır bağımlılıkla (Vanilla HTML5 Canvas + CSS + Web Audio API) çalışan 3 farklı **Bomberman** sürümünü tek bir repoda toplayan deneysel oyun koleksiyonu.
 
+### 🕹️ Hemen Tarayıcıda Oyna (Masaüstü • Android • iOS)
+
+[![Canlı Oyna — Sürüm Seçici](https://img.shields.io/badge/%F0%9F%92%A3%20HEMEN%20OYNA-S%C3%BCr%C3%BCm%20Se%C3%A7ici-ff6b35?style=for-the-badge)](https://mythwran.github.io/bomberman/)
+
+| Sürüm | Model | Öne Çıkan Özellik | Doğrudan Link |
+| :--- | :--- | :--- | :--- |
+| **🔥 v3 — Carbon** *(Önerilen)* | Gemini 4 Carbon (Low) | Bomba tekmeleme, 3 kademeli AI, 2P VS Arena | **[Oyna →](https://mythwran.github.io/bomberman/BomberMan3/)** |
+| **🟣 v2 — Neon** | Gemini 4 Neon (Low) | 180 sn geri sayım, ekstra can, 3 düşman tipi | **[Oyna →](https://mythwran.github.io/bomberman/BomberMan2/)** |
+| **🟠 v1 — Hydrogen** | Gemini 4 Hydrogen (Low) | Klasik sade arcade deneyimi | **[Oyna →](https://mythwran.github.io/bomberman/BomberMan/)** |
+
+> 📱 **Mobil Uyumluluk (`gh-pages` branch):** Her üç sürümde de Android ve iOS tarayıcıları için parmağı kaldırmadan yön değiştirilebilen multi-touch sürüklemeli D-Pad, ayrı Bomba butonu ve dikey/yatay tam ekran desteği aktiftir. Orijinal değişiklik yapılmamış kodlar `main` branch'inde korunmaktadır.
+
+---
+
 Her sürüm, farklı bir yapay zeka modeliyle sıfırdan geliştirilmiş olup kendi oynanış hissiyatını, görsel dilini ve mekaniklerini sunar.
 
 ---
