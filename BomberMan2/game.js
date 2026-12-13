@@ -15,6 +15,7 @@
   const statEnemies = document.getElementById('stat-enemies');
   const btnMute = document.getElementById('btn-mute');
   const btnPause = document.getElementById('btn-pause');
+  const btnRestart = document.getElementById('btn-restart');
 
   // Overlay elements
   const overlay = document.getElementById('overlay');
@@ -151,6 +152,7 @@
     shakeTime: 0,
     player: null,
     keys: new Set(),
+    touchDir: null,
     lastTime: 0,
   };
 
@@ -447,10 +449,10 @@
 
     let mx = 0;
     let my = 0;
-    if (state.keys.has('ArrowLeft') || state.keys.has('KeyA')) mx -= 1;
-    if (state.keys.has('ArrowRight') || state.keys.has('KeyD')) mx += 1;
-    if (state.keys.has('ArrowUp') || state.keys.has('KeyW')) my -= 1;
-    if (state.keys.has('ArrowDown') || state.keys.has('KeyS')) my += 1;
+    if (state.keys.has('ArrowLeft') || state.keys.has('KeyA') || state.touchDir === 'left') mx -= 1;
+    if (state.keys.has('ArrowRight') || state.keys.has('KeyD') || state.touchDir === 'right') mx += 1;
+    if (state.keys.has('ArrowUp') || state.keys.has('KeyW') || state.touchDir === 'up') my -= 1;
+    if (state.keys.has('ArrowDown') || state.keys.has('KeyS') || state.touchDir === 'down') my += 1;
 
     if (mx !== 0 && my !== 0) {
       const inv = 1 / Math.SQRT2;
@@ -992,7 +994,11 @@
     setMode('playing');
   }
 
-  overlayBtn.addEventListener('click', () => {
+  let mobileControls = null;
+
+  function handleOverlayAction() {
+    sfx.ensureCtx();
+    if (mobileControls) mobileControls.requestMobileFullscreen();
     if (state.mode === 'menu' || state.mode === 'gameover' || state.mode === 'victory') {
       startNewGame();
     } else if (state.mode === 'paused') {
@@ -1001,17 +1007,55 @@
       buildLevel(state.level + 1);
       setMode('playing');
     }
-  });
+  }
+
+  overlayBtn.addEventListener('click', handleOverlayAction);
 
   btnPause.addEventListener('click', () => {
+    sfx.ensureCtx();
     if (state.mode === 'playing') setMode('paused');
     else if (state.mode === 'paused') setMode('playing');
   });
 
+  if (btnRestart) {
+    btnRestart.addEventListener('click', () => {
+      sfx.ensureCtx();
+      startNewGame();
+    });
+  }
+
   btnMute.addEventListener('click', () => {
+    sfx.ensureCtx();
     sfx.muted = !sfx.muted;
     btnMute.textContent = sfx.muted ? '🔇' : '🔊';
   });
+
+  window.addEventListener('blur', () => {
+    state.keys.clear();
+    state.touchDir = null;
+  });
+
+  if (typeof window.initMobileControls === 'function') {
+    mobileControls = window.initMobileControls({
+      joystickEl: document.getElementById('touch-joystick'),
+      bombEl: document.getElementById('touch-bomb'),
+      fullscreenBtn: document.getElementById('btn-fullscreen'),
+      onDirChange: (dir) => {
+        state.touchDir = dir;
+      },
+      onBomb: () => {
+        if (state.mode === 'playing') {
+          placeBomb();
+        } else {
+          handleOverlayAction();
+        }
+      },
+      onAudioUnlock: () => sfx.ensureCtx(),
+      onPortraitLock: () => {
+        if (state.mode === 'playing') setMode('paused');
+      },
+    });
+  }
 
   window.addEventListener('keydown', (e) => {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {

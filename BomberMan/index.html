@@ -2,8 +2,13 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bomberman Arcade</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0e111a" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <title>Bomberman Arcade — v1 Hydrogen</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -37,31 +42,68 @@
           <span class="label">HIZ</span>
           <span id="hud-speed" class="value">1</span>
         </div>
-        <button id="btn-mute" class="icon-btn" title="Sesi Aç/Kapat">🔊</button>
-        <button id="btn-restart" class="icon-btn" title="Yeniden Başlat">↻</button>
+        <a href="../" class="icon-btn home-btn" title="Sürüm Seçici" aria-label="Sürüm Seçici">🏠</a>
+        <button id="btn-mute" class="icon-btn" title="Sesi Aç/Kapat" aria-label="Sesi Aç/Kapat">🔊</button>
+        <button id="btn-pause" class="icon-btn" title="Duraklat (P)" aria-label="Duraklat">⏸️</button>
+        <button id="btn-restart" class="icon-btn" title="Yeniden Başlat" aria-label="Yeniden Başlat">↻</button>
+        <button id="btn-fullscreen" class="icon-btn" title="Tam Ekran" aria-label="Tam Ekran">⛶</button>
       </div>
     </header>
 
-    <main class="stage-wrap">
-      <canvas id="game" width="720" height="624"></canvas>
-
-      <div id="overlay" class="overlay">
-        <div class="panel">
-          <h1 id="overlay-title">BOMBERMAN</h1>
-          <p id="overlay-desc">
-            Tuğlaları patlat, güçlendirmeleri topla, tüm düşmanları temizle ve gizli çıkış kapısına ulaş.
-          </p>
-          <div class="controls-hint">
-            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> veya <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> Hareket</span>
-            <span><kbd>Space</kbd> Bomba Bırak</span>
-            <span><kbd>P</kbd> Duraklat</span>
-          </div>
-          <button id="btn-start" class="primary-btn">OYUNA BAŞLA</button>
+    <div class="play-area">
+      <div class="touch-left">
+        <div class="joystick" id="touch-joystick" role="application" aria-label="Sanal Joystick">
+          <div class="joystick-ring" aria-hidden="true"></div>
+          <span class="joy-dir up" data-dir="up" aria-hidden="true">▲</span>
+          <span class="joy-dir down" data-dir="down" aria-hidden="true">▼</span>
+          <span class="joy-dir left" data-dir="left" aria-hidden="true">◀</span>
+          <span class="joy-dir right" data-dir="right" aria-hidden="true">▶</span>
+          <div class="joystick-knob" aria-hidden="true"></div>
         </div>
       </div>
-    </main>
+
+      <main class="stage-wrap">
+        <canvas id="game" width="720" height="624"></canvas>
+
+        <div id="overlay" class="overlay">
+          <div class="panel">
+            <h1 id="overlay-title">BOMBERMAN</h1>
+            <p id="overlay-desc">
+              Tuğlaları patlat, güçlendirmeleri topla, tüm düşmanları temizle ve gizli çıkış kapısına ulaş.
+            </p>
+            <div class="controls-hint desktop-hint">
+              <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> veya <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> Hareket</span>
+              <span><kbd>Space</kbd> Bomba Bırak</span>
+              <span><kbd>P</kbd> Duraklat</span>
+            </div>
+            <div class="controls-hint mobile-hint">
+              <span>🕹️ Sol sanal joystick ile hareket et</span>
+              <span>💣 Sağ butonla bomba bırak (⛶ ile tam ekran)</span>
+            </div>
+            <button id="btn-start" class="primary-btn">OYUNA BAŞLA</button>
+          </div>
+        </div>
+      </main>
+
+      <div class="touch-right">
+        <button type="button" class="t-btn bomb-btn" id="touch-bomb" aria-label="Bomba Bırak">
+          <span class="bomb-icon">💣</span>
+          <span class="bomb-label">BOMBA</span>
+        </button>
+      </div>
+    </div>
   </div>
 
+  <div class="rotate-lock-overlay" role="dialog" aria-live="polite">
+    <div class="rotate-card">
+      <div class="rotate-icon" aria-hidden="true">📱</div>
+      <h2>EKRANI YAN ÇEVİRİN</h2>
+      <p>Bomberman mobilde yalnızca yatay (landscape) modda oynanır. Başlamak için telefonunuzu yan çevirin.</p>
+      <a href="../" class="rotate-home-link">← Sürüm Seçiciye Dön</a>
+    </div>
+  </div>
+
+  <script src="../shared/touch-pad.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

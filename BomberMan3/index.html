@@ -2,8 +2,13 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BOMBERMAN // Arcade Edition</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0d1117" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <title>BOMBERMAN // v3 Carbon Edition</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -49,75 +54,101 @@
       </div>
 
       <div class="hud-actions">
-        <button id="btn-mute" class="icon-btn" title="Sesi Aç/Kapat (M)">🔊</button>
-        <button id="btn-pause" class="icon-btn" title="Duraklat (P)">⏸️</button>
-        <button id="btn-restart" class="icon-btn" title="Yeniden Başlat (R)">🔄</button>
+        <a href="../" class="icon-btn home-btn" title="Sürüm Seçici" aria-label="Sürüm Seçici">🏠</a>
+        <button id="btn-mute" class="icon-btn" title="Sesi Aç/Kapat (M)" aria-label="Sesi Aç/Kapat">🔊</button>
+        <button id="btn-pause" class="icon-btn" title="Duraklat (P)" aria-label="Duraklat">⏸️</button>
+        <button id="btn-restart" class="icon-btn" title="Yeniden Başlat (R)" aria-label="Yeniden Başlat">🔄</button>
+        <button id="btn-fullscreen" class="icon-btn" title="Tam Ekran" aria-label="Tam Ekran">⛶</button>
       </div>
     </header>
 
-    <main class="stage-wrapper">
-      <div class="canvas-frame">
-        <canvas id="gameCanvas" width="832" height="704"></canvas>
-
-        <!-- Başlangıç / Durum Katmanı -->
-        <div id="overlay" class="overlay visible">
-          <div class="overlay-card">
-            <div class="badge" id="overlay-badge">ARCADE EDITION</div>
-            <h1 id="overlay-title">BOMBERMAN</h1>
-            <p id="overlay-desc">
-              Tuğlaları patlat, güçlendirmeleri topla, düşmanları yok et ve açılan çıkış kapısına ulaş!
-            </p>
-
-            <div class="mode-selector" id="mode-selector">
-              <button class="mode-btn active" data-mode="1p">
-                <strong>1 OYUNCU (KAMPANYA)</strong>
-                <span>Yapay zekaya karşı bölümleri geç</span>
-              </button>
-              <button class="mode-btn" data-mode="2p">
-                <strong>2 OYUNCU (VS ARENA)</strong>
-                <span>Aynı klavyede düello + botlar</span>
-              </button>
-            </div>
-
-            <div class="controls-grid">
-              <div class="ctrl-card">
-                <h3>1. OYUNCU (BEYAZ)</h3>
-                <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> veya <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> Hareket</p>
-                <p><kbd>SPACE</kbd> Bomba Bırak</p>
-              </div>
-              <div class="ctrl-card" id="p2-ctrl-card">
-                <h3>2. OYUNCU (MAVİ - VS MODU)</h3>
-                <p><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> Hareket (1P: <kbd>WASD</kbd>)</p>
-                <p><kbd>ENTER</kbd> veya <kbd>SHIFT</kbd> Bomba Bırak</p>
-              </div>
-            </div>
-
-            <div class="powerup-legend">
-              <span><b>💣 +Bomba:</b> Fazla bomba</span>
-              <span><b>🔥 +Ateş:</b> Uzun menzil</span>
-              <span><b>⚡ +Hız:</b> Hızlı koşu</span>
-              <span><b>👟 Tekme:</b> Bombayı ittir</span>
-              <span><b>🚪 Kapı:</b> Düşmanlar bitince açılır</span>
-            </div>
-
-            <button id="btn-start" class="primary-btn">OYUNU BAŞLAT (ENTER / SPACE)</button>
-          </div>
+    <div class="play-area">
+      <div class="touch-left">
+        <div class="joystick" id="touch-joystick" role="application" aria-label="Sanal Joystick">
+          <div class="joystick-ring" aria-hidden="true"></div>
+          <span class="joy-dir up" data-dir="up" aria-hidden="true">▲</span>
+          <span class="joy-dir down" data-dir="down" aria-hidden="true">▼</span>
+          <span class="joy-dir left" data-dir="left" aria-hidden="true">◀</span>
+          <span class="joy-dir right" data-dir="right" aria-hidden="true">▶</span>
+          <div class="joystick-knob" aria-hidden="true"></div>
         </div>
       </div>
-    </main>
 
-    <!-- Mobil / Dokunmatik Kontroller -->
-    <footer class="touch-controls" id="touch-controls">
-      <div class="dpad">
-        <button class="t-btn up" data-dir="up">▲</button>
-        <button class="t-btn left" data-dir="left">◀</button>
-        <button class="t-btn right" data-dir="right">▶</button>
-        <button class="t-btn down" data-dir="down">▼</button>
+      <main class="stage-wrapper">
+        <div class="canvas-frame">
+          <canvas id="gameCanvas" width="832" height="704"></canvas>
+
+          <!-- Başlangıç / Durum Katmanı -->
+          <div id="overlay" class="overlay visible">
+            <div class="overlay-card">
+              <div class="badge" id="overlay-badge">ARCADE EDITION</div>
+              <h1 id="overlay-title">BOMBERMAN</h1>
+              <p id="overlay-desc">
+                Tuğlaları patlat, güçlendirmeleri topla, düşmanları yok et ve açılan çıkış kapısına ulaş!
+              </p>
+
+              <div class="mode-selector" id="mode-selector">
+                <button class="mode-btn active" data-mode="1p">
+                  <strong>1 OYUNCU (KAMPANYA)</strong>
+                  <span>Yapay zekaya karşı bölümleri geç</span>
+                </button>
+                <button class="mode-btn" data-mode="2p">
+                  <strong>2 OYUNCU (VS ARENA)</strong>
+                  <span>Aynı klavyede düello + botlar</span>
+                </button>
+              </div>
+
+              <div class="controls-grid desktop-only">
+                <div class="ctrl-card">
+                  <h3>1. OYUNCU (BEYAZ)</h3>
+                  <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> veya <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> Hareket</p>
+                  <p><kbd>SPACE</kbd> Bomba Bırak</p>
+                </div>
+                <div class="ctrl-card" id="p2-ctrl-card">
+                  <h3>2. OYUNCU (MAVİ - VS MODU)</h3>
+                  <p><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> Hareket (1P: <kbd>WASD</kbd>)</p>
+                  <p><kbd>ENTER</kbd> veya <kbd>SHIFT</kbd> Bomba Bırak</p>
+                </div>
+              </div>
+
+              <div class="mobile-controls-hint">
+                <span>🕹️ Sol sanal joystick ile hareket et</span>
+                <span>💣 Sağ butonla bomba bırak (⛶ ile tam ekran)</span>
+              </div>
+
+              <div class="powerup-legend">
+                <span><b>💣 +Bomba:</b> Fazla bomba</span>
+                <span><b>🔥 +Ateş:</b> Uzun menzil</span>
+                <span><b>⚡ +Hız:</b> Hızlı koşu</span>
+                <span><b>👟 Tekme:</b> Bombayı ittir</span>
+                <span><b>🚪 Kapı:</b> Düşmanlar bitince açılır</span>
+              </div>
+
+              <button id="btn-start" class="primary-btn">OYUNU BAŞLAT</button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <div class="touch-right">
+        <button type="button" class="t-btn bomb-btn" id="touch-bomb" aria-label="Bomba Bırak">
+          <span class="bomb-icon">💣</span>
+          <span class="bomb-label">BOMBA</span>
+        </button>
       </div>
-      <button class="t-btn bomb-btn" id="touch-bomb">💣 BOMBA</button>
-    </footer>
+    </div>
   </div>
 
+  <div class="rotate-lock-overlay" role="dialog" aria-live="polite">
+    <div class="rotate-card">
+      <div class="rotate-icon" aria-hidden="true">📱</div>
+      <h2>EKRANI YAN ÇEVİRİN</h2>
+      <p>Bomberman mobilde yalnızca yatay (landscape) modda oynanır. Başlamak için telefonunuzu yan çevirin.</p>
+      <a href="../" class="rotate-home-link">← Sürüm Seçiciye Dön</a>
+    </div>
+  </div>
+
+  <script src="../shared/touch-pad.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
