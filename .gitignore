@@ -1,0 +1,33 @@
+# OS & System Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local Environment & Secrets
+.env
+.env.*
+*.local
+
+# Logs & Temporary Files
+*.log
+npm-debug.log*
+tmp/
+temp/
+.cache/
+
+# Dependencies (if any local tooling is used)
+node_modules/
+__pycache__/
+*.pyc
