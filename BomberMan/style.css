@@ -48,26 +48,26 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
+  flex-wrap: nowrap;
+  gap: 8px;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 10px 16px;
+  padding: 8px 12px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
 }
 
 .hud-group {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
 }
 
 .hud-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 48px;
+  min-width: 40px;
 }
 
 .hud-item .label {
@@ -88,15 +88,20 @@ body {
   background: #232a40;
   border: 1px solid var(--border);
   color: var(--text);
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
   cursor: pointer;
-  font-size: 16px;
+  font-size: 15px;
   display: grid;
   place-items: center;
   text-decoration: none;
-  transition: background 0.15s ease, transform 0.1s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.icon-btn.fs-active {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .icon-btn:hover {
@@ -219,25 +224,67 @@ kbd {
   display: none;
 }
 
-.dpad {
-  display: grid;
-  grid-template-columns: repeat(3, 54px);
-  grid-template-rows: repeat(3, 54px);
-  gap: 5px;
+.joystick {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, rgba(35, 42, 64, 0.92) 0%, rgba(15, 20, 34, 0.96) 75%);
+  border: 2px solid #384466;
+  box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.6), 0 8px 22px rgba(0, 0, 0, 0.45);
   touch-action: none;
-  padding: 6px;
-  border-radius: 22px;
-  background: rgba(23, 28, 43, 0.72);
-  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
-.dpad-center {
-  grid-column: 2;
-  grid-row: 2;
+.joystick.active {
+  border-color: rgba(245, 158, 11, 0.8);
+  box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.6), 0 0 18px rgba(245, 158, 11, 0.3);
+}
+
+.joystick-ring {
+  position: absolute;
+  inset: 14px;
   border-radius: 50%;
-  background: rgba(148, 163, 184, 0.12);
-  margin: 12px;
+  border: 1px dashed rgba(148, 163, 184, 0.24);
   pointer-events: none;
+}
+
+.joy-dir {
+  position: absolute;
+  font-size: 11px;
+  color: rgba(148, 163, 184, 0.45);
+  pointer-events: none;
+  transition: color 0.08s ease;
+}
+
+.joy-dir.up { top: 8px; left: 50%; transform: translateX(-50%); }
+.joy-dir.down { bottom: 8px; left: 50%; transform: translateX(-50%); }
+.joy-dir.left { left: 10px; top: 50%; transform: translateY(-50%); }
+.joy-dir.right { right: 10px; top: 50%; transform: translateY(-50%); }
+
+.joy-dir.active {
+  color: var(--accent);
+}
+
+.joystick-knob {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #4b5a82 0%, #232a40 62%, #131826 100%);
+  border: 2px solid rgba(245, 158, 11, 0.7);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), inset 0 2px 4px rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+  will-change: transform;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.joystick.active .joystick-knob {
+  background: radial-gradient(circle at 35% 30%, #fcd34d 0%, #f59e0b 55%, #b45309 100%);
+  border-color: #fef3c7;
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45), inset 0 2px 5px rgba(255, 255, 255, 0.35);
 }
 
 .t-btn {
@@ -254,19 +301,6 @@ kbd {
   cursor: pointer;
   transition: transform 0.06s ease, background 0.08s ease, border-color 0.08s ease;
 }
-
-.t-btn.pressed,
-.t-btn:active {
-  background: var(--accent);
-  color: #111827;
-  border-color: #fde68a;
-  transform: scale(0.94);
-}
-
-.t-btn.up { grid-column: 2; grid-row: 1; }
-.t-btn.left { grid-column: 1; grid-row: 2; }
-.t-btn.right { grid-column: 3; grid-row: 2; }
-.t-btn.down { grid-column: 2; grid-row: 3; }
 
 .bomb-btn {
   width: 96px;
@@ -317,9 +351,10 @@ kbd {
 
   .hud {
     padding: 6px 10px;
-    gap: 6px 10px;
+    gap: 6px 8px;
     border-radius: 10px;
     flex-shrink: 0;
+    flex-wrap: wrap;
   }
 
   .hud-group {
@@ -386,7 +421,7 @@ kbd {
     grid-column: 1;
     grid-row: 2;
     justify-self: start;
-    padding-left: 4px;
+    padding-left: 10px;
   }
 
   .touch-right {
@@ -394,7 +429,7 @@ kbd {
     grid-column: 2;
     grid-row: 2;
     justify-self: end;
-    padding-right: 8px;
+    padding-right: 12px;
   }
 
   .overlay {
@@ -425,10 +460,14 @@ kbd {
 }
 
 @media (max-width: 380px) {
-  .dpad {
-    grid-template-columns: repeat(3, 46px);
-    grid-template-rows: repeat(3, 46px);
-    gap: 4px;
+  .joystick {
+    width: 130px;
+    height: 130px;
+  }
+
+  .joystick-knob {
+    width: 54px;
+    height: 54px;
   }
 
   .bomb-btn {
@@ -457,6 +496,7 @@ kbd {
     padding: 4px 10px;
     border-radius: 8px;
     flex-shrink: 0;
+    flex-wrap: nowrap;
   }
 
   .hud-item .value {
@@ -520,15 +560,19 @@ kbd {
     padding: 0 6px;
   }
 
-  .dpad {
-    grid-template-columns: repeat(3, 46px);
-    grid-template-rows: repeat(3, 46px);
-    gap: 4px;
+  .joystick {
+    width: 132px;
+    height: 132px;
+  }
+
+  .joystick-knob {
+    width: 56px;
+    height: 56px;
   }
 
   .bomb-btn {
-    width: 84px;
-    height: 84px;
+    width: 86px;
+    height: 86px;
   }
 
   .overlay {

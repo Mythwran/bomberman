@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0d1117" />
+  <link rel="manifest" href="../manifest.webmanifest" />
   <title>BOMBERMAN // v3 Carbon Edition</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -56,17 +58,19 @@
         <button id="btn-mute" class="icon-btn" title="Sesi Aç/Kapat (M)" aria-label="Sesi Aç/Kapat">🔊</button>
         <button id="btn-pause" class="icon-btn" title="Duraklat (P)" aria-label="Duraklat">⏸️</button>
         <button id="btn-restart" class="icon-btn" title="Yeniden Başlat (R)" aria-label="Yeniden Başlat">🔄</button>
+        <button id="btn-fullscreen" class="icon-btn" title="Tam Ekran" aria-label="Tam Ekran">⛶</button>
       </div>
     </header>
 
     <div class="play-area">
       <div class="touch-left">
-        <div class="dpad" id="touch-dpad" aria-label="Yön Tuşları">
-          <button type="button" class="t-btn up" data-dir="up" aria-label="Yukarı">▲</button>
-          <button type="button" class="t-btn left" data-dir="left" aria-label="Sol">◀</button>
-          <div class="dpad-center" aria-hidden="true"></div>
-          <button type="button" class="t-btn right" data-dir="right" aria-label="Sağ">▶</button>
-          <button type="button" class="t-btn down" data-dir="down" aria-label="Aşağı">▼</button>
+        <div class="joystick" id="touch-joystick" role="application" aria-label="Sanal Joystick">
+          <div class="joystick-ring" aria-hidden="true"></div>
+          <span class="joy-dir up" data-dir="up" aria-hidden="true">▲</span>
+          <span class="joy-dir down" data-dir="down" aria-hidden="true">▼</span>
+          <span class="joy-dir left" data-dir="left" aria-hidden="true">◀</span>
+          <span class="joy-dir right" data-dir="right" aria-hidden="true">▶</span>
+          <div class="joystick-knob" aria-hidden="true"></div>
         </div>
       </div>
 
@@ -108,8 +112,8 @@
               </div>
 
               <div class="mobile-controls-hint">
-                <span>🕹️ Sol D-Pad'de parmağını kaydırarak hareket et</span>
-                <span>💣 Sağ butonla bomba bırak (Tekme aktifken bombaya doğru yürü!)</span>
+                <span>🕹️ Sol sanal joystick ile hareket et</span>
+                <span>💣 Sağ butonla bomba bırak (⛶ ile tam ekran)</span>
               </div>
 
               <div class="powerup-legend">

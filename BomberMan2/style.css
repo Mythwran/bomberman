@@ -50,19 +50,20 @@ body {
   background: var(--panel);
   border: 1px solid var(--panel-border);
   border-radius: 12px;
-  padding: 10px 14px;
+  padding: 8px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
+  flex-wrap: nowrap;
+  gap: 8px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 .hud-group {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 11px;
+  flex-shrink: 0;
 }
 
 .hud-item {
@@ -90,19 +91,19 @@ body {
 }
 
 .stats-group {
-  gap: 8px;
+  gap: 5px;
 }
 
 .stat-pill {
   background: #101522;
   border: 1px solid var(--panel-border);
   border-radius: 8px;
-  padding: 5px 9px;
-  font-size: 13px;
+  padding: 4px 7px;
+  font-size: 12px;
   font-weight: 700;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
 }
 
 .icon-btn {
@@ -110,14 +111,19 @@ body {
   border: 1px solid var(--panel-border);
   color: var(--text);
   border-radius: 8px;
-  width: 34px;
-  height: 34px;
-  font-size: 15px;
+  width: 30px;
+  height: 30px;
+  font-size: 14px;
   cursor: pointer;
   display: grid;
   place-items: center;
   text-decoration: none;
-  transition: border-color 0.15s, transform 0.1s;
+  transition: border-color 0.15s, color 0.15s, transform 0.1s;
+}
+
+.icon-btn.fs-active {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .icon-btn:hover {
@@ -285,25 +291,67 @@ kbd {
   display: none;
 }
 
-.dpad {
-  display: grid;
-  grid-template-columns: repeat(3, 54px);
-  grid-template-rows: repeat(3, 54px);
-  gap: 5px;
+.joystick {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, rgba(29, 37, 59, 0.92) 0%, rgba(14, 17, 26, 0.96) 75%);
+  border: 2px solid #354166;
+  box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.6), 0 8px 22px rgba(0, 0, 0, 0.45);
   touch-action: none;
-  padding: 6px;
-  border-radius: 22px;
-  background: rgba(23, 28, 43, 0.72);
-  border: 1px solid var(--panel-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
-.dpad-center {
-  grid-column: 2;
-  grid-row: 2;
+.joystick.active {
+  border-color: rgba(255, 107, 53, 0.8);
+  box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.6), 0 0 18px var(--accent-glow);
+}
+
+.joystick-ring {
+  position: absolute;
+  inset: 14px;
   border-radius: 50%;
-  background: rgba(154, 167, 199, 0.14);
-  margin: 12px;
+  border: 1px dashed rgba(154, 167, 199, 0.24);
   pointer-events: none;
+}
+
+.joy-dir {
+  position: absolute;
+  font-size: 11px;
+  color: rgba(154, 167, 199, 0.45);
+  pointer-events: none;
+  transition: color 0.08s ease;
+}
+
+.joy-dir.up { top: 8px; left: 50%; transform: translateX(-50%); }
+.joy-dir.down { bottom: 8px; left: 50%; transform: translateX(-50%); }
+.joy-dir.left { left: 10px; top: 50%; transform: translateY(-50%); }
+.joy-dir.right { right: 10px; top: 50%; transform: translateY(-50%); }
+
+.joy-dir.active {
+  color: var(--accent);
+}
+
+.joystick-knob {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #44537c 0%, #1d253b 62%, #101522 100%);
+  border: 2px solid rgba(255, 107, 53, 0.7);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), inset 0 2px 4px rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+  will-change: transform;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.joystick.active .joystick-knob {
+  background: radial-gradient(circle at 35% 30%, #ff9a68 0%, #ff6b35 55%, #dc2626 100%);
+  border-color: #ffd166;
+  box-shadow: 0 6px 20px var(--accent-glow), inset 0 2px 5px rgba(255, 255, 255, 0.35);
 }
 
 .t-btn {
@@ -320,19 +368,6 @@ kbd {
   cursor: pointer;
   transition: transform 0.06s ease, background 0.08s ease, border-color 0.08s ease;
 }
-
-.t-btn.pressed,
-.t-btn:active {
-  background: var(--accent);
-  color: #fff;
-  border-color: #ffd166;
-  transform: scale(0.94);
-}
-
-.t-btn.up { grid-column: 2; grid-row: 1; }
-.t-btn.left { grid-column: 1; grid-row: 2; }
-.t-btn.right { grid-column: 3; grid-row: 2; }
-.t-btn.down { grid-column: 2; grid-row: 3; }
 
 .bomb-btn {
   width: 96px;
@@ -384,6 +419,7 @@ kbd {
     gap: 6px 8px;
     border-radius: 10px;
     flex-shrink: 0;
+    flex-wrap: wrap;
   }
 
   .hud-group {
@@ -460,7 +496,7 @@ kbd {
     grid-column: 1;
     grid-row: 2;
     justify-self: start;
-    padding-left: 4px;
+    padding-left: 10px;
   }
 
   .touch-right {
@@ -468,7 +504,7 @@ kbd {
     grid-column: 2;
     grid-row: 2;
     justify-self: end;
-    padding-right: 8px;
+    padding-right: 12px;
   }
 
   .overlay {
@@ -498,10 +534,14 @@ kbd {
 }
 
 @media (max-width: 380px) {
-  .dpad {
-    grid-template-columns: repeat(3, 46px);
-    grid-template-rows: repeat(3, 46px);
-    gap: 4px;
+  .joystick {
+    width: 130px;
+    height: 130px;
+  }
+
+  .joystick-knob {
+    width: 54px;
+    height: 54px;
   }
 
   .bomb-btn {
@@ -529,6 +569,7 @@ kbd {
     padding: 4px 10px;
     border-radius: 8px;
     flex-shrink: 0;
+    flex-wrap: nowrap;
   }
 
   .legend {
@@ -587,15 +628,19 @@ kbd {
     padding: 0 6px;
   }
 
-  .dpad {
-    grid-template-columns: repeat(3, 46px);
-    grid-template-rows: repeat(3, 46px);
-    gap: 4px;
+  .joystick {
+    width: 132px;
+    height: 132px;
+  }
+
+  .joystick-knob {
+    width: 56px;
+    height: 56px;
   }
 
   .bomb-btn {
-    width: 84px;
-    height: 84px;
+    width: 86px;
+    height: 86px;
   }
 
   .overlay {

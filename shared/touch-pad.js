@@ -2,19 +2,130 @@
   'use strict';
 
   /**
-   * Android & iOS multi-touch, slide-friendly D-Pad + Bomb button controller.
-   * Allows sliding thumb smoothly between directions without lifting,
-   * while simultaneously tapping the bomb button with the other thumb.
+   * Shows a compact temporary toast message (e.g. iOS Add-to-Home-Screen fullscreen tip).
+   */
+  function showToast(message, durationMs = 3600) {
+    let toast = document.getElementById('bm-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'bm-toast';
+      Object.assign(toast.style, {
+        position: 'fixed',
+        left: '50%',
+        bottom: 'max(18px, env(safe-area-inset-bottom))',
+        transform: 'translateX(-50%) translateY(12px)',
+        background: 'rgba(15, 23, 42, 0.94)',
+        color: '#f8fafc',
+        border: '1px solid rgba(255, 107, 53, 0.55)',
+        borderRadius: '12px',
+        padding: '10px 16px',
+        fontSize: '13px',
+        fontWeight: '600',
+        lineHeight: '1.35',
+        textAlign: 'center',
+        maxWidth: 'min(92vw, 360px)',
+        boxShadow: '0 10px 30px rgba(0,0,0,0.55)',
+        zIndex: '9999',
+        opacity: '0',
+        pointerEvents: 'none',
+        transition: 'opacity 0.2s ease, transform 0.2s ease',
+      });
+      document.body.appendChild(toast);
+    }
+
+    toast.textContent = message;
+    requestAnimationFrame(() => {
+      toast.style.opacity = '1';
+      toast.style.transform = 'translateX(-50%) translateY(0)';
+    });
+
+    clearTimeout(toast._hideTimer);
+    toast._hideTimer = setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateX(-50%) translateY(12px)';
+    }, durationMs);
+  }
+
+  function isFullscreenSupported() {
+    const el = document.documentElement;
+    return !!(
+      document.fullscreenEnabled ||
+      document.webkitFullscreenEnabled ||
+      el.requestFullscreen ||
+      el.webkitRequestFullscreen
+    );
+  }
+
+  function getFullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function isTouchDevice() {
+    return (
+      window.matchMedia('(pointer: coarse)').matches ||
+      'ontouchstart' in window ||
+      navigator.maxTouchPoints > 0
+    );
+  }
+
+  function enterFullscreen() {
+    if (getFullscreenElement()) return Promise.resolve(true);
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) return Promise.resolve(false);
+    try {
+      const result = req.call(el, { navigationUI: 'hide' });
+      if (result && typeof result.then === 'function') {
+        return result.then(() => true).catch(() => false);
+      }
+      return Promise.resolve(true);
+    } catch (_) {
+      return Promise.resolve(false);
+    }
+  }
+
+  function exitFullscreen() {
+    if (!getFullscreenElement()) return Promise.resolve(true);
+    const ex = document.exitFullscreen || document.webkitExitFullscreen;
+    if (!ex) return Promise.resolve(false);
+    try {
+      const result = ex.call(document);
+      if (result && typeof result.then === 'function') {
+        return result.then(() => true).catch(() => false);
+      }
+      return Promise.resolve(true);
+    } catch (_) {
+      return Promise.resolve(false);
+    }
+  }
+
+  /**
+   * Android & iOS multi-touch virtual analog joystick + Bomb button + Fullscreen helper.
    */
   window.initMobileControls = function initMobileControls({
+    joystickEl,
     dpadEl,
     bombEl,
+    fullscreenBtn,
     onDirChange,
     onBomb,
     onAudioUnlock,
   }) {
+    const padEl = joystickEl || dpadEl;
+    const knobEl = padEl ? padEl.querySelector('.joystick-knob') : null;
+    const dirMarks = padEl
+      ? {
+          up: padEl.querySelector('[data-dir="up"]'),
+          down: padEl.querySelector('[data-dir="down"]'),
+          left: padEl.querySelector('[data-dir="left"]'),
+          right: padEl.querySelector('[data-dir="right"]'),
+        }
+      : {};
+
     let activePointerId = null;
     let currentDir = null;
+    let originX = 0;
+    let originY = 0;
 
     const unlockAudio = () => {
       if (typeof onAudioUnlock === 'function') {
@@ -36,21 +147,12 @@
       }
     };
 
-    const dirButtons = dpadEl
-      ? {
-          up: dpadEl.querySelector('[data-dir="up"]'),
-          down: dpadEl.querySelector('[data-dir="down"]'),
-          left: dpadEl.querySelector('[data-dir="left"]'),
-          right: dpadEl.querySelector('[data-dir="right"]'),
-        }
-      : {};
-
     function applyDir(nextDir) {
       if (nextDir === currentDir) return;
       currentDir = nextDir;
 
-      Object.entries(dirButtons).forEach(([dir, btn]) => {
-        if (btn) btn.classList.toggle('pressed', dir === currentDir);
+      Object.entries(dirMarks).forEach(([dir, el]) => {
+        if (el) el.classList.toggle('active', dir === currentDir);
       });
 
       if (currentDir) vibrate(6);
@@ -59,65 +161,82 @@
       }
     }
 
-    function resolveDirFromPoint(clientX, clientY, targetEl) {
-      // On initial press directly over a button, honor that button immediately
-      if (targetEl) {
-        const btn = targetEl.closest && targetEl.closest('[data-dir]');
-        if (btn && dpadEl.contains(btn)) {
-          return btn.dataset.dir;
-        }
-      }
-
-      const rect = dpadEl.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const dx = clientX - cx;
-      const dy = clientY - cy;
-      const deadzone = Math.min(rect.width, rect.height) * 0.1;
-
-      if (Math.hypot(dx, dy) < deadzone) {
-        return null;
-      }
-
-      if (Math.abs(dx) > Math.abs(dy)) {
-        return dx > 0 ? 'right' : 'left';
-      }
-      return dy > 0 ? 'down' : 'up';
+    function setKnobPosition(dx, dy, instant) {
+      if (!knobEl) return;
+      knobEl.style.transition = instant ? 'none' : '';
+      knobEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
     }
 
-    if (dpadEl) {
-      dpadEl.addEventListener('contextmenu', (e) => e.preventDefault());
+    function updateJoystickFromPoint(clientX, clientY) {
+      const rect = padEl.getBoundingClientRect();
+      const maxRadius = Math.max(24, Math.min(rect.width, rect.height) * 0.34);
+      const deadzone = maxRadius * 0.24;
 
-      dpadEl.addEventListener('pointerdown', (e) => {
+      const rawDx = clientX - originX;
+      const rawDy = clientY - originY;
+      const dist = Math.hypot(rawDx, rawDy);
+
+      let clampedDx = rawDx;
+      let clampedDy = rawDy;
+      if (dist > maxRadius) {
+        const scale = maxRadius / dist;
+        clampedDx = rawDx * scale;
+        clampedDy = rawDy * scale;
+      }
+
+      setKnobPosition(clampedDx, clampedDy, true);
+
+      if (dist < deadzone) {
+        applyDir(null);
+        return;
+      }
+
+      if (Math.abs(rawDx) > Math.abs(rawDy)) {
+        applyDir(rawDx > 0 ? 'right' : 'left');
+      } else {
+        applyDir(rawDy > 0 ? 'down' : 'up');
+      }
+    }
+
+    if (padEl) {
+      padEl.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      padEl.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         unlockAudio();
         if (activePointerId !== null) return;
         activePointerId = e.pointerId;
+        padEl.classList.add('active');
+
+        const rect = padEl.getBoundingClientRect();
+        originX = rect.left + rect.width / 2;
+        originY = rect.top + rect.height / 2;
+
         try {
-          dpadEl.setPointerCapture(e.pointerId);
+          padEl.setPointerCapture(e.pointerId);
         } catch (_) {
-          // Ignore capture errors on synthetic events
+          // Ignore synthetic pointer capture errors
         }
-        const dir = resolveDirFromPoint(e.clientX, e.clientY, e.target);
-        applyDir(dir);
+        updateJoystickFromPoint(e.clientX, e.clientY);
       });
 
-      dpadEl.addEventListener('pointermove', (e) => {
+      padEl.addEventListener('pointermove', (e) => {
         if (e.pointerId !== activePointerId) return;
         e.preventDefault();
-        const dir = resolveDirFromPoint(e.clientX, e.clientY, null);
-        applyDir(dir);
+        updateJoystickFromPoint(e.clientX, e.clientY);
       });
 
-      const releaseDpad = (e) => {
+      const releaseJoystick = (e) => {
         if (e && activePointerId !== null && e.pointerId !== activePointerId) return;
         activePointerId = null;
+        padEl.classList.remove('active');
+        setKnobPosition(0, 0, false);
         applyDir(null);
       };
 
-      dpadEl.addEventListener('pointerup', releaseDpad);
-      dpadEl.addEventListener('pointercancel', releaseDpad);
-      dpadEl.addEventListener('lostpointercapture', releaseDpad);
+      padEl.addEventListener('pointerup', releaseJoystick);
+      padEl.addEventListener('pointercancel', releaseJoystick);
+      padEl.addEventListener('lostpointercapture', releaseJoystick);
     }
 
     if (bombEl) {
@@ -151,6 +270,53 @@
       bombEl.addEventListener('lostpointercapture', releaseBomb);
     }
 
+    // Fullscreen button & auto-fullscreen support
+    const syncFullscreenBtn = () => {
+      if (!fullscreenBtn) return;
+      const inFs = !!getFullscreenElement();
+      fullscreenBtn.textContent = inFs ? '✕' : '⛶';
+      fullscreenBtn.title = inFs ? 'Tam Ekrandan Çık' : 'Tam Ekran';
+      fullscreenBtn.setAttribute('aria-label', inFs ? 'Tam Ekrandan Çık' : 'Tam Ekran');
+      fullscreenBtn.classList.toggle('fs-active', inFs);
+    };
+
+    if (fullscreenBtn) {
+      syncFullscreenBtn();
+      fullscreenBtn.addEventListener('click', async () => {
+        unlockAudio();
+        if (getFullscreenElement()) {
+          await exitFullscreen();
+          syncFullscreenBtn();
+          return;
+        }
+        const ok = await enterFullscreen();
+        syncFullscreenBtn();
+        if (!ok) {
+          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          if (isIOS) {
+            showToast("iOS Safari tam ekranı desteklemez. Tam ekran için: Paylaş → Ana Ekrana Ekle");
+          } else {
+            showToast('Tarayıcınız tam ekran modunu desteklemiyor.');
+          }
+        }
+      });
+
+      document.addEventListener('fullscreenchange', syncFullscreenBtn);
+      document.addEventListener('webkitfullscreenchange', syncFullscreenBtn);
+    }
+
+    // Prevent accidental pull-to-refresh / browser bar pull on gameplay surface
+    document.addEventListener(
+      'touchmove',
+      (e) => {
+        // Allow scrolling inside overlays on tiny screens
+        if (e.target && e.target.closest && e.target.closest('.overlay')) return;
+        e.preventDefault();
+      },
+      { passive: false }
+    );
+
     // Unlock audio on any first interaction (iOS Safari requirement)
     const firstUnlock = () => {
       unlockAudio();
@@ -163,6 +329,8 @@
     // Prevent stuck directions when switching tabs / locking phone
     const clearAll = () => {
       activePointerId = null;
+      if (padEl) padEl.classList.remove('active');
+      setKnobPosition(0, 0, false);
       applyDir(null);
       if (bombEl) bombEl.classList.remove('pressed');
     };
@@ -173,6 +341,12 @@
 
     return {
       clear: clearAll,
+      requestMobileFullscreen: () => {
+        if (isTouchDevice() && isFullscreenSupported() && !getFullscreenElement()) {
+          return enterFullscreen();
+        }
+        return Promise.resolve(false);
+      },
     };
   };
 })();

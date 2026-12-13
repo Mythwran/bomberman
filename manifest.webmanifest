@@ -1,0 +1,19 @@
+{
+  "name": "Bomberman Arcade Koleksiyonu",
+  "short_name": "Bomberman",
+  "description": "Masaüstü, Android ve iOS için dokunmatik sanal joystick destekli Bomberman Arcade koleksiyonu.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230d1117'/%3E%3Ccircle cx='92' cy='108' r='52' fill='%231e293b' stroke='%23ff6b35' stroke-width='8'/%3E%3Cpath d='M118 62 Q136 40 150 48' stroke='%23f59e0b' stroke-width='8' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='152' cy='46' r='11' fill='%23fde047'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

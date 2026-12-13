@@ -1533,8 +1533,11 @@
   }
 
   // --- ETKİLEŞİM VE KONTROLLER ---
+  let mobileControls = null;
+
   function handlePrimaryAction() {
     sfx.init();
+    if (mobileControls) mobileControls.requestMobileFullscreen();
     if (state === 'menu' || state === 'gameover' || state === 'victory') {
       initMatch(true);
       state = 'playing';
@@ -1643,11 +1646,12 @@
     touchDirs.right = false;
   });
 
-  // Mobil / Dokunmatik tuş bağlantıları (sürüklemeli multi-touch D-Pad + Bomba)
+  // Mobil / Dokunmatik tuş bağlantıları (sanal analog joystick + Bomba + Tam Ekran)
   if (typeof window.initMobileControls === 'function') {
-    window.initMobileControls({
-      dpadEl: document.getElementById('touch-dpad'),
+    mobileControls = window.initMobileControls({
+      joystickEl: document.getElementById('touch-joystick'),
       bombEl: document.getElementById('touch-bomb'),
+      fullscreenBtn: document.getElementById('btn-fullscreen'),
       onDirChange: dir => {
         touchDirs.up = dir === 'up';
         touchDirs.down = dir === 'down';

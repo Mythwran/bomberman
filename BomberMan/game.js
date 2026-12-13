@@ -700,6 +700,7 @@
   });
 
   btnStart.addEventListener("click", () => {
+    if (mobileControls) mobileControls.requestMobileFullscreen();
     if (state === "paused") {
       togglePause();
     } else {
@@ -726,10 +727,12 @@
     btnMute.textContent = muted ? "🔇" : "🔊";
   });
 
+  let mobileControls = null;
   if (typeof window.initMobileControls === "function") {
-    window.initMobileControls({
-      dpadEl: document.getElementById("touch-dpad"),
+    mobileControls = window.initMobileControls({
+      joystickEl: document.getElementById("touch-joystick"),
       bombEl: document.getElementById("touch-bomb"),
+      fullscreenBtn: document.getElementById("btn-fullscreen"),
       onDirChange: (dir) => {
         touchDir = dir;
       },
@@ -739,6 +742,7 @@
         } else if (state === "paused") {
           togglePause();
         } else {
+          if (mobileControls) mobileControls.requestMobileFullscreen();
           if (btnPause) btnPause.textContent = "⏸️";
           startNewGame();
         }

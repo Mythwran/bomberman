@@ -994,8 +994,11 @@
     setMode('playing');
   }
 
+  let mobileControls = null;
+
   function handleOverlayAction() {
     sfx.ensureCtx();
+    if (mobileControls) mobileControls.requestMobileFullscreen();
     if (state.mode === 'menu' || state.mode === 'gameover' || state.mode === 'victory') {
       startNewGame();
     } else if (state.mode === 'paused') {
@@ -1033,9 +1036,10 @@
   });
 
   if (typeof window.initMobileControls === 'function') {
-    window.initMobileControls({
-      dpadEl: document.getElementById('touch-dpad'),
+    mobileControls = window.initMobileControls({
+      joystickEl: document.getElementById('touch-joystick'),
       bombEl: document.getElementById('touch-bomb'),
+      fullscreenBtn: document.getElementById('btn-fullscreen'),
       onDirChange: (dir) => {
         state.touchDir = dir;
       },
